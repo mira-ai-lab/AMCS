@@ -4,7 +4,6 @@ from typing import List, Optional
 import numpy as np
 from envs.base_env import CoTEnv, NoLegalActionException, INVALID_ANS
 from .prompt import COT_EXAMPLES, COT_TASK_DESC, PROBLEM_FORMAT_STR, SEP
-# from .verify_utils import extract_answer as extract_fn, grade_answer
 from .parse_utils_qwen import extract_answer as extract_fn, parse_ground_truth
 from .grader import math_equal
 
@@ -23,7 +22,6 @@ def extract_groundtruth(groundtruth_str: str) -> str:
 def judge_correct(
     problem_str: str, extracted_groundtruth: Optional[str], answer: str
 ) -> bool:
-    # return grade_answer(given_answer=answer, ground_truth=extracted_groundtruth)
     result = math_equal(answer, extracted_groundtruth)
     return result
 
@@ -63,13 +61,10 @@ class Env(CoTEnv):
 
     def _is_correct(self, completion):
         extracted_answer = extract_answer(completion)
-        # print("Compare: {} -- {}".format(extrated_answer,
-        #  self.math_problem['answer']))
-        # return extrated_answer == self.math_problem['answer']
         return judge_correct(
             self.math_problem["question"], self.math_problem["answer"], extracted_answer
         )
 
     def get_reward(self):
-        """To implement based on learned reward model"""
+        """Return zero for the environment reward."""
         return 0

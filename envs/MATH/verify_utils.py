@@ -6,7 +6,7 @@ import sympy
 from pylatexenc import latex2text
 from sympy.parsing import sympy_parser
 
-# sympy might hang -- we don't care about trying to be lenient in these cases
+# Limit the time spent on symbolic comparisons.
 BAD_SUBSTRINGS = ["^{", "^("]
 BAD_REGEXES = ["\^[0-9]+\^", "\^[0-9][0-9]+"]
 TUPLE_CHARS = "()[]"
@@ -101,25 +101,20 @@ def _fix_sqrt(string):
 def _strip_string(string):
     # linebreaks
     string = string.replace("\n", "")
-    # print(string)
 
     # remove inverse spaces
     string = string.replace("\\!", "")
-    # print(string)
 
     # replace \\ with \
     string = string.replace("\\\\", "\\")
-    # print(string)
 
     # replace tfrac and dfrac with frac
     string = string.replace("tfrac", "frac")
     string = string.replace("dfrac", "frac")
-    # print(string)
 
     # remove \left and \right
     string = string.replace("\\left", "")
     string = string.replace("\\right", "")
-    # print(string)
 
     # Remove circ (degrees)
     string = string.replace("^{\\circ}", "")
@@ -144,7 +139,6 @@ def _strip_string(string):
     if string[0] == ".":
         string = "0" + string
 
-    # to consider: get rid of e.g. "k = " or "q = " at beginning
     if len(string.split("=")) == 2:
         if len(string.split("=")[0]) <= 2:
             string = string.split("=")[1]
@@ -454,13 +448,11 @@ def grade_answer(given_answer: str, ground_truth: str) -> bool:
 def extract_answer(prediction, pattern=r"The final answer is \$([^$]*)\$"):
     match = re.findall(pattern, prediction)
     if match:
-        # print("match1")
         answer = match[0]
     else:
         pattern2 = r"\$([^$]*)\$"
         match2 = re.findall(pattern2, prediction)
         if match2:
-            # print("match2")
             answer = match2[0]
         else:
             if "answer is" in prediction:
@@ -475,7 +467,6 @@ def extract_answer(prediction, pattern=r"The final answer is \$([^$]*)\$"):
                 pattern3 = r"-?[0-9]+\.?[0-9]*"
                 match3 = re.findall(pattern3, prediction)
                 if match3:
-                    # print("match3")
                     answer = match3[-1]
                 else:
                     answer = ""

@@ -219,8 +219,6 @@ def strip_string(string, skip_unit=False):
     # remove inverse spaces
     # replace \\ with \
     string = string.replace("\\!", "")
-    # string = string.replace("\\ ", "")
-    # string = string.replace("\\\\", "\\")
 
     # matrix
     string = re.sub(r"\\begin\{array\}\{.*?\}", r"\\begin{pmatrix}", string)
@@ -245,7 +243,6 @@ def strip_string(string, skip_unit=False):
     # Remove unit: miles, dollars if after is not none
     _string = re.sub(r"\\text{.*?}$", "", string).strip()
     if _string != "" and _string != string:
-        # print("Warning: unit not removed: '{}' -> '{}'".format(string, _string))
         string = _string
 
     if not skip_unit:
@@ -286,8 +283,6 @@ def strip_string(string, skip_unit=False):
     string = string.replace(" .", " 0.")
     string = string.replace("{.", "{0.")
 
-    # cdot
-    # string = string.replace("\\cdot", "")
     if (
         string.startswith("{")
         and string.endswith("}")
@@ -332,7 +327,6 @@ def strip_string(string, skip_unit=False):
     if string[0] == ".":
         string = "0" + string
 
-    # to consider: get rid of e.g. "k = " or "q = " at beginning
     if len(string.split("=")) == 2:
         if len(string.split("=")[0]) <= 2:
             string = string.split("=")[1]
@@ -456,7 +450,7 @@ def extract_theoremqa_answer(pred: str, answer_flag: bool = True):
     ):
         pass
     else:
-        # Some of the models somehow get used to boxed output from pre-training
+        # Extract boxed answers when present.
         if "boxed" in pred:
             pred = find_box(pred)
 
@@ -473,7 +467,7 @@ def extract_theoremqa_answer(pred: str, answer_flag: bool = True):
                 elif re.match(r"-?[\d\.]+\s[^\s]+$", pred):
                     pred = pred.split(" ")[0]
         else:
-            # desparate search over the last number
+            # Fall back to the last number.
             preds = re.findall(r"-?\d*\.?\d+", pred)
             if len(preds) >= 1:
                 pred = preds[-1]
@@ -529,8 +523,6 @@ def extract_answer(pred_str, data_name, use_last_number=True):
         else:
             pred = ""
 
-    # multiple line
-    # pred = pred.split("\n")[0]
     pred = re.sub(r"\n\s*", "", pred)
     if pred != "" and pred[0] == ":":
         pred = pred[1:]
@@ -577,7 +569,6 @@ def parse_question(example, data_name):
         for i, (label, option) in enumerate(zip("ABCD", options)):
             options[i] = f"({label}) {str(option).strip()}"
         options = " ".join(options)
-        # question = f"{example['question'].strip()}\nWhat of the following is the right choice? Explain your answer.\n{options}"
         question = f"{example['question'].strip()}\nAnswer Choices: {options}"
     elif data_name == "sat_math":
         options = example["options"].strip()
@@ -586,7 +577,6 @@ def parse_question(example, data_name):
         for ch in "BCD":
             if f" {ch}) " in options:
                 options = regex.sub(f" {ch}\) ", f" ({ch}) ", options)
-        # question = f"{example['question'].strip()}\nWhat of the following is the right choice? Explain your answer.\n{options.strip()}"
         question = f"{example['question'].strip()}\nAnswer Choices: {options}"
     elif "aqua" in data_name:
         options = example["options"]
@@ -606,7 +596,6 @@ def parse_question(example, data_name):
             if key in example:
                 question = example[key]
                 break
-    # assert question != ""
     # Yes or No question
     _, gt_ans = parse_ground_truth(example, data_name)
     if isinstance(gt_ans, str):
