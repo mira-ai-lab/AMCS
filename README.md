@@ -30,13 +30,12 @@ python main/run.py \
   --k0_adaptive_mc 6 --k_max_node_mc 32 --epsilon_node_confidence_stop 0.1
 ```
 
-**Train a PRM.** The manuscript describes fitting a PRM to the step-level continuation success estimates. The repository's `gen_rm/fine_tuning.py` is an earlier training example. The training entry point and checkpoints for the reported experiments are not included in this quick start.
-
-**Evaluate on MATH500.** Configure the actor and verifier checkpoint paths in the [model service launcher](reason/llm_service/create_service_qwen2.5_math_vllm.sh). `--LM` and `--RM` are the registered service names. The example uses Best-of-4. Beam search and MCTS are also available through `--method beam_search` and `--method vanila_mcts`, respectively.
+**Evaluate on MATH500.** Provide the actor and verifier checkpoint paths to the [model service launcher](reason/llm_service/create_service_qwen2.5_math_vllm.sh). `--LM` and `--RM` are the registered service names. The example uses Best-of-4. Beam search and MCTS are also available through `--method beam_search` and `--method vanila_mcts`, respectively.
 
 ```bash
 export PYTHONPATH="$PWD"
-bash reason/llm_service/create_service_qwen2.5_math_vllm.sh
+MODEL_PATH="<path/to/actor_model>" VALUE_MODEL_PATH="<path/to/prm_checkpoint>" \
+  bash reason/llm_service/create_service_qwen2.5_math_vllm.sh
 
 python -m reason.evaluation.evaluate \
   --LM "<registered_actor_name>" --RM "<registered_prm_name>" \
@@ -64,19 +63,3 @@ Scores are accuracy (%). The AMCTS-PRM row uses AMCTS-PRM-Logi for the two logic
 ## Acknowledgments
 
 The code builds on [OpenR](https://github.com/openreasoner/openr).
-
-## Citation
-
-The [earlier mathematics-focused preprint](https://arxiv.org/abs/2509.24351) can be cited as follows.
-
-```bibtex
-@misc{ma2025staticdynamicadaptivemonte,
-  title         = {From Static to Dynamic: Adaptive Monte Carlo Search for Mathematical Process Supervision},
-  author        = {Jie Ma and Shihao Qi and Rui Xing and Ziang Yin and Bifan Wei and Jun Liu and Tongliang Liu},
-  year          = {2025},
-  eprint        = {2509.24351},
-  archivePrefix = {arXiv},
-  primaryClass  = {cs.AI},
-  url           = {https://arxiv.org/abs/2509.24351}
-}
-```
