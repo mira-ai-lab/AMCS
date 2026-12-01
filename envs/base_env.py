@@ -87,7 +87,7 @@ class CoTEnv(BaseEnv):
         raise NotImplementedError
 
     def get_reward(self):
-        """To implement based on learned reward model"""
+        """Return the reward for the current state."""
         raise NotImplementedError
 
     def __init__(
@@ -209,7 +209,6 @@ class CoTEnv(BaseEnv):
         next_state_terminated = {}
 
         for i in range(len(texts)):
-            # XXX: this process can be improve or moved to other place
             # this is a pre-judge of terminal flag or certain action, by
             # whether the text-generation is stop by the <eos> or stop_str
             
