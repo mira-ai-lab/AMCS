@@ -94,7 +94,6 @@ class ModelWorker(BaseModelWorker):
         if self.tokenizer.pad_token == None:
             self.tokenizer.pad_token = self.tokenizer.eos_token
         self.context_len = get_context_length(self.model.config)
-        print("Use `generate_stream` only for now")
         from reason.llm_service.workers.inference import generate_stream
 
         self.generate_stream_func = generate_stream
