@@ -222,7 +222,7 @@ class SearchTree:
         # Root prior exploration noise.
         self._root_dirichlet_alpha = self._cfg.get(
             "root_dirichlet_alpha", 0.3
-        )  # 0.3  # for chess, 0.03 for Go and 0.15 for shogi.
+        )
         self._root_noise_weight = self._cfg.get("root_noise_weight", 0.25)  # 0.25
 
         self.root = None
@@ -279,8 +279,6 @@ class SearchTree:
 
         if root.is_leaf():
             # if root is leaf node, expand it
-            # We have updated the environment legal action when we test the node is leaf node
-            # So the expansion won't have bugs
             self._expand_leaf_node(root, simulate_env, reward_fn)
 
         if sample:
@@ -291,10 +289,6 @@ class SearchTree:
             simulate_env_copy.battle_mode = simulate_env_copy.mcts_mode
             self._simulate(root, simulate_env_copy, reward_fn)
 
-        # for debugging
-        # print('after simulation')
-        # print('value= {}'.format([(k, v.value) for k,v in root.children.items()]))
-        # print('visit_count= {}'.format([(k, v.visit_count) for k,v in root.children.items()]))
 
         action_visits = []
         for action_dict in simulate_env.legal_actions:
@@ -501,8 +495,6 @@ class SearchTree:
         in ``play_with_bot_mode``, the leaf_value is calculated from the perspective of player 1.
         """
         if not done:
-            # leaf_value = self._expand_leaf_node(node, simulate_env,
-            #                                     reward_fn)
 
             if not done and self.mask_non_terminal_node_value:
                 leaf_value = 0.0
@@ -519,11 +511,6 @@ class SearchTree:
                     else:
                         self.wrong_answers.add(simulate_env.answer)
 
-                # if simulate_env.mcts_mode == 'self_play_mode':
-                #     if winner == -1:
-                #         leaf_value = 0
-                #     else:
-                #         leaf_value = 1 if simulate_env.current_player == winner else -1
 
                 if simulate_env.mcts_mode == "play_with_bot_mode":
                     # in ``play_with_bot_mode``, the leaf_value should be transformed to the perspective of player 1.
@@ -692,7 +679,6 @@ class SearchTree:
         value_score = child.value
 
         return prior_score + value_score
-        # return value_score
 
     def reset_prior(self, node: Node) -> None:
         for a in node.children.keys():
