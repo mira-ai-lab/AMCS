@@ -28,7 +28,6 @@ def check_correctness(generated_response: str, expected_answer: str) -> bool:
     extracted_answer = _extract_last_boxed_content(generated_response)
     if extracted_answer is None: return False
     extracted_answer = extracted_answer.strip()
-    logging.getLogger(__name__).debug(f"Checking correctness: prediction={repr(extracted_answer)}, reference={repr(expected_answer)}")
     return math_equal(prediction=extracted_answer, reference=expected_answer)
 
 
@@ -38,7 +37,7 @@ def separate_steps(steps_text: str) -> List[str]:
 
 
 class LanguageModel:
-    def __init__(self, model_name="/root/.cache/modelscope/hub/Qwen/Qwen2___5-Math-7B-Instruct",
+    def __init__(self, model_name="Qwen/Qwen2.5-Math-7B-Instruct",
                  device="cuda", max_new_tokens=512, temperature=0.7,
                  top_k=-1, top_p=1.0, model_type="vllm",
                  gpu_memory_utilization: float = 0.90):

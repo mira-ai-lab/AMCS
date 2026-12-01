@@ -2,7 +2,8 @@
 
 
 
-MODEL_NAME="path"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+: "${MODEL_NAME:?Set MODEL_NAME to the generation model path or ID}"
 MODEL_TYPE="vllm"
 DEVICE_INFO="cuda"
 MAX_NEW_TOKENS=2048
@@ -52,7 +53,7 @@ NUM_GPUS_TO_RUN_ON=2
 
 TARGET_SINGLE_GPU_ID=1
 
-SPLIT_DIR="output_directory"
+: "${SPLIT_DIR:?Set SPLIT_DIR to the directory containing question shards}"
 
 
 TIMESTAMP=$(date +"%Y%m%d_%H%M%S")
@@ -112,31 +113,28 @@ for (( enum_idx=0; enum_idx<${#task_slot_ids_arr[@]}; enum_idx++ )); do
 
     echo "Launching on GPU $gpu_to_use: File $QUESTION_FILE_TO_PROCESS -> Output $OUTPUT_FILE_TARGET, LogPrefix $LOG_FILE_TARGET_PREFIX"
 
-    COMMAND_TO_RUN="CUDA_VISIBLE_DEVICES=$gpu_to_use python3 run_omegaprm.py \
-        --question_file \"$QUESTION_FILE_TO_PROCESS\" \
-        --output_file_path \"$OUTPUT_FILE_TARGET\" \
-        --log_file_prefix \"$LOG_FILE_TARGET_PREFIX\" \
-        --model_name \"$MODEL_NAME\" --model_type \"$MODEL_TYPE\" --device \"$DEVICE_INFO\" \
-        --max_new_tokens \"$MAX_NEW_TOKENS\" --temperature \"$TEMPERATURE\" --top_k \"$TOP_K\" --top_p \"$TOP_P\" \
-        --gpu_memory_utilization \"$GPU_MEMORY_UTILIZATION\" \
-        --c_puct \"$C_PUCT\" --alpha \"$ALPHA\" --beta \"$BETA\" --L_q_len_penalty \"$L_Q_LEN_PENALTY\" \
-        --k_fixed_rollouts \"$K_FIXED_ROLLOUTS\" --max_search_count \"$MAX_SEARCH_COUNT\" \
-        --max_rollout_budget \"$MAX_ROLLOUT_BUDGET\" --save_data_tree \"$SAVE_DATA_TREE\" \
-        --k0_adaptive_mc \"$K0_ADAPTIVE_MC\" \
-        --min_dynamic_k_step \"$MIN_DYNAMIC_K_STEP\" \
-        --max_dynamic_k_step \"$MAX_DYNAMIC_K_STEP\" \
-        --hw_to_k_step_scaling_factor \"$HW_SCALING_FACTOR\" \
-        --k_min_cluster_mc \"$K_MIN_CLUSTER_MC\" --epsilon_cluster_mc \"$EPSILON_CLUSTER_MC\" \
-        --k_max_node_mc \"$K_MAX_NODE_MC\" --num_clusters_k_mc \"$NUM_CLUSTERS_K_MC\" \
-        --feature_names_mc \"$FEATURE_NAMES_MC\" \
-        --epsilon_node_confidence_stop \"$EPSILON_NODE_CONFIDENCE_STOP\" \
-        --nll_filter_threshold \"$NLL_FILTER_THRESHOLD\" \
-        --garbled_text_filter_level \"$GARBLED_FILTER_LEVEL\" \
-        --use_filter \"$USE_FILTER\" --num_filter_rollouts \"$NUM_FILTER_ROLLOUTS\" \
-        --max_questions_to_process \"$MAX_QUESTIONS_PER_SPLIT\""
-
-    echo "Executing: $COMMAND_TO_RUN"
-    eval "$COMMAND_TO_RUN" &
+    CUDA_VISIBLE_DEVICES="$gpu_to_use" python3 "$SCRIPT_DIR/run.py" \
+        --question_file "$QUESTION_FILE_TO_PROCESS" \
+        --output_file_path "$OUTPUT_FILE_TARGET" \
+        --log_file_prefix "$LOG_FILE_TARGET_PREFIX" \
+        --model_name "$MODEL_NAME" --model_type "$MODEL_TYPE" --device "$DEVICE_INFO" \
+        --max_new_tokens "$MAX_NEW_TOKENS" --temperature "$TEMPERATURE" --top_k "$TOP_K" --top_p "$TOP_P" \
+        --gpu_memory_utilization "$GPU_MEMORY_UTILIZATION" \
+        --c_puct "$C_PUCT" --alpha "$ALPHA" --beta "$BETA" --L_q_len_penalty "$L_Q_LEN_PENALTY" \
+        --k_fixed_rollouts "$K_FIXED_ROLLOUTS" --max_search_count "$MAX_SEARCH_COUNT" \
+        --max_rollout_budget "$MAX_ROLLOUT_BUDGET" --save_data_tree "$SAVE_DATA_TREE" \
+        --k0_adaptive_mc "$K0_ADAPTIVE_MC" \
+        --min_dynamic_k_step "$MIN_DYNAMIC_K_STEP" \
+        --max_dynamic_k_step "$MAX_DYNAMIC_K_STEP" \
+        --hw_to_k_step_scaling_factor "$HW_SCALING_FACTOR" \
+        --k_min_cluster_mc "$K_MIN_CLUSTER_MC" --epsilon_cluster_mc "$EPSILON_CLUSTER_MC" \
+        --k_max_node_mc "$K_MAX_NODE_MC" --num_clusters_k_mc "$NUM_CLUSTERS_K_MC" \
+        --feature_names_mc "$FEATURE_NAMES_MC" \
+        --epsilon_node_confidence_stop "$EPSILON_NODE_CONFIDENCE_STOP" \
+        --nll_filter_threshold "$NLL_FILTER_THRESHOLD" \
+        --garbled_text_filter_level "$GARBLED_FILTER_LEVEL" \
+        --use_filter "$USE_FILTER" --num_filter_rollouts "$NUM_FILTER_ROLLOUTS" \
+        --max_questions_to_process "$MAX_QUESTIONS_PER_SPLIT" &
 done
 
 wait

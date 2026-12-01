@@ -1,4 +1,3 @@
-import os
 import threading
 import random 
 from typing import List, Tuple, Dict, Any
@@ -18,10 +17,8 @@ except ImportError:
     pipeline = type(None)
 
 
-os.environ['HF_ENDPOINT'] = 'https://hf-mirror.com'
-
 class LLMService:
-    def __init__(self, model_name: str = "/root/.cache/modelscope/hub/Qwen/Qwen2___5-Math-7B-Instruct",
+    def __init__(self, model_name: str = "Qwen/Qwen2.5-Math-7B-Instruct",
                  device: str = "cuda", 
                  max_new_tokens: int = 2048,
                  temperature: float = 0.7, 
@@ -184,31 +181,3 @@ class LLMService:
     def generate_response(self, prompt: str, num_copies: int = 1) -> List[str]:
         results_with_extras = self.generate_response_with_llm_extras(prompt, num_copies)
         return [text for text, extras in results_with_extras]
-
-if __name__ == "__main__":
-    VLLM_TEST_MODEL_PATH = os.environ.get("VLLM_MODEL_PATH", "/data2/qsh/model/Qwen2.5-Math-7B-Instruct/") 
-    print(f"--- Main Test: vLLM LLMService with model: {VLLM_TEST_MODEL_PATH} ---")
-    if LLM is None: print("Skipping vLLM test: vLLM library not available.")
-    elif not os.path.isdir(VLLM_TEST_MODEL_PATH): print(f"Skipping vLLM test: model path does not exist: {VLLM_TEST_MODEL_PATH}")
-    else:
-        try:
-            llm_service = LLMService(model_name=VLLM_TEST_MODEL_PATH, model_type="vllm", 
-                                     temperature=0.0, max_new_tokens=30, gpu_memory_utilization=0.80)
-            llm_service.start_service()
-            test_prompt = "The first prime number greater than 20 is"
-            
-            print(f"\nTesting generate_response_with_llm_extras for: '{test_prompt}'")
-            responses_extras = llm_service.generate_response_with_llm_extras(test_prompt, num_copies=2)
-            if responses_extras:
-                for i, (text, extras) in enumerate(responses_extras):
-                    print(f"  vLLM Response (extras) {i+1}: '{text}' (NLL: {extras.get('nll')})")
-            else:
-                print("  generate_response_with_llm_extras returned no responses.")
-            
-            print(f"\nTesting generate_response for: '{test_prompt}'")
-            plain_responses = llm_service.generate_response(test_prompt, num_copies=1)
-            if plain_responses:
-                print(f"  vLLM Plain Response: '{plain_responses[0]}'")
-            else:
-                print("  generate_response returned no responses.")
-        except Exception as e: print(f"Error during vLLM test in __main__: {e}\nEnsure vLLM is correctly installed, CUDA is available, and model path is correct and accessible.")

@@ -1,3 +1,4 @@
+import argparse
 import json
 import os
 import random
@@ -55,4 +56,11 @@ def split_questions_uniformly(input_filepath: str, output_directory: str, num_fi
 
 
 if __name__ == "__main__":
-    split_questions_uniformly("path", "output_directory", 2)
+    parser = argparse.ArgumentParser(description="Split a JSON question list into numbered files.")
+    parser.add_argument("--input", required=True)
+    parser.add_argument("--output-dir", required=True)
+    parser.add_argument("--num-files", type=int, default=2)
+    args = parser.parse_args()
+    if args.num_files < 1:
+        parser.error("--num-files must be positive")
+    split_questions_uniformly(args.input, args.output_dir, args.num_files)
