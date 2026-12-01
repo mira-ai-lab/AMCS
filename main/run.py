@@ -7,7 +7,7 @@ import time
 from typing import Dict, List, Any
 from tqdm import tqdm
 
-from omegaprm import LanguageModel, OmegaPRM
+from prm import LanguageModel, OmegaPRM
 
 DS_NAME = "math-problems"
 logger: logging.Logger
