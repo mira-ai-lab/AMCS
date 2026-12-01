@@ -1,6 +1,8 @@
+#!/usr/bin/env bash
+
 python reason/evaluation/evaluate.py \
-    --LM GLM-4-9B-0414 \
-    --task_name bench \
+    --LM "${ACTOR_NAME:?Set ACTOR_NAME to the registered actor name}" \
+    --task_name "${TASK_NAME:-MATH}" \
     --temperature 0.0 \
     --max_new_tokens 2048 \
     --save_dir cot_greedy \
